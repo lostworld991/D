@@ -3,8 +3,28 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
-    apt-get install -y openssh-server sudo curl wget git nano vim python3 && \
+    apt-get install -y \
+    openssh-server sudo curl wget git nano vim python3 python3-pip \
+    build-essential unzip tar xz-utils ca-certificates gnupg lsb-release \
+    htop tmux screen jq ripgrep fzf zsh && \
     rm -rf /var/lib/apt/lists/*
+
+# Install Node.js 22
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
+    apt-get install -y nodejs && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install OpenCode
+RUN npm install -g opencode-ai 2>&1 || true
+
+# Install Bun
+RUN curl -fsSL https://bun.sh/install | bash && \
+    ln -s /root/.bun/bin/bun /usr/local/bin/bun || true
+
+# Install uv (Python package manager)
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    ln -s /root/.cargo/bin/uv /usr/local/bin/uv 2>/dev/null || \
+    ln -s /root/.local/bin/uv /usr/local/bin/uv 2>/dev/null || true
 
 RUN mkdir -p /run/sshd
 
@@ -13,9 +33,8 @@ RUN useradd -m -s /bin/bash user && \
     usermod -aG sudo user && \
     echo 'user ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
-# SSH on port 10000 (Render's exposed TCP port)
-RUN sed -i 's/^#Port 22/Port 10000/' /etc/ssh/sshd_config && \
-    sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
+# SSH config
+RUN sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
     sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
     echo "PermitRootLogin no" >> /etc/ssh/sshd_config && \
     echo "UsePAM yes" >> /etc/ssh/sshd_config && \
@@ -28,6 +47,10 @@ RUN mkdir -p /home/user/.ssh && \
     chmod 700 /home/user/.ssh && \
     chmod 600 /home/user/.ssh/authorized_keys && \
     chown -R user:user /home/user/.ssh
+
+# Copy OpenCode binaries to user home so they persist
+RUN cp -r /root/.bun /home/user/.bun 2>/dev/null || true && \
+    chown -R user:user /home/user/.bun 2>/dev/null || true
 
 EXPOSE 10000
 
