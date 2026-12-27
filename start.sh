@@ -4,10 +4,17 @@ set -e
 # Start SSH daemon
 /usr/sbin/sshd -D -e &
 
-# Start HTTP health check server on Render's $PORT (keeps service alive)
+# Start HTTP health check server on Render's $PORT
 PORT=${PORT:-8080}
 echo "[*] SSH started, HTTP health on port $PORT"
 
-while true; do
-  echo -e "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 7\r\n\r\nAlive!" | nc -l -p "$PORT" -q 1 2>/dev/null || true
-done
+python3 -c "
+import http.server, os
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'OK')
+    def log_message(self, *a): pass
+http.server.HTTPServer(('0.0.0.0', int(os.environ.get('PORT', 8080))), H).serve_forever()
+"
