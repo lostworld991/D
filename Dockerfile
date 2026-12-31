@@ -14,8 +14,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
     apt-get install -y nodejs && \
     rm -rf /var/lib/apt/lists/*
 
-# Install OpenCode
-RUN npm install -g opencode-ai 2>&1 || true
+# Install OpenCode latest
+RUN npm install -g opencode-ai@latest 2>&1 || true
 
 # Install Bun
 RUN curl -fsSL https://bun.sh/install | bash && \
