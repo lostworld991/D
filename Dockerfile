@@ -42,7 +42,7 @@ RUN sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh
 
 # Inject SSH public key
 RUN mkdir -p /home/user/.ssh && \
-    echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEn+gQGI7N+LXdEVV9J0NZ6UmuN6PR4UH37NQAsl157P termius-render" \
+    echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINXtHi5inMBvA+vNYt9Xhxyiyg1b9+OgZ5ZgN9Zg9IEp termius-render-new" \
     > /home/user/.ssh/authorized_keys && \
     chmod 700 /home/user/.ssh && \
     chmod 600 /home/user/.ssh/authorized_keys && \
